@@ -29,8 +29,6 @@ pytest               # run tests
 | DELETE | `/api/sessions/<id>` | Remove a session |
 | GET | `/api/stats` | Totals, streak, charts data |
 
-## What I learned
-_(Fill this in as you build - recruiters love this section.)_
 
 ## Roadmap
 See [PLAN.md](PLAN.md).
