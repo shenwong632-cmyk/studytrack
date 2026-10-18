@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudyTrack</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header><h1>📚 StudyTrack</h1><p>Log study sessions. See your progress.</p></header>
+  <main>
+    <section class="cards">
+      <div class="card"><span id="total">0</span><small>total hours</small></div>
+      <div class="card"><span id="streak">0</span><small>day streak 🔥</small></div>
+    </section>
+    <section class="panel">
+      <h2>Add session</h2>
+      <div class="row">
+        <input id="subject" placeholder="Subject (e.g. Python)">
+        <input id="minutes" type="number" min="1" placeholder="Minutes">
+        <input id="note" placeholder="Note (optional)">
+        <button id="add">Add</button>
+      </div>
+      <p id="error" class="error"></p>
+    </section>
+    <section class="panel charts">
+      <div><h2>Last 7 days</h2><canvas id="dayChart"></canvas></div>
+      <div><h2>By subject</h2><canvas id="subjectChart"></canvas></div>
+    </section>
+    <section class="panel"><h2>History</h2><ul id="list"></ul></section>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
