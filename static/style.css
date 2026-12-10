@@ -15,3 +15,10 @@ ul { list-style:none; padding:0; margin:0; }
 li { display:flex; justify-content:space-between; padding:.5rem 0; border-bottom:1px solid #8883; }
 li button { background:#d9534f; padding:.2rem .6rem; }
 .error { color:#d9534f; min-height:1.2em; margin:.5rem 0 0; }
+
+/* edit feature */
+li .actions { display: flex; gap: .4rem; }
+li .edit, li .save { background: var(--accent); }
+li .cancel { background: #888; }
+li.editing { gap: .5rem; flex-wrap: wrap; }
+li.editing input { padding: .3rem; min-width: 80px; }

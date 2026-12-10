@@ -75,6 +75,27 @@ def add_session():
     return jsonify(id=cur.lastrowid), 201
 
 
+@app.put("/api/sessions/<int:sid>")
+def update_session(sid):
+    data = request.get_json(silent=True) or {}
+    subject = str(data.get("subject", "")).strip()
+    try:
+        minutes = int(data.get("minutes", 0))
+    except (TypeError, ValueError):
+        minutes = 0
+    if not subject or minutes <= 0 or minutes > 1440:
+        return jsonify(error="subject required and minutes must be 1-1440"), 400
+    db = get_db()
+    cur = db.execute(
+        "UPDATE sessions SET subject = ?, minutes = ?, note = ? WHERE id = ?",
+        (subject, minutes, str(data.get("note", ""))[:200], sid),
+    )
+    db.commit()
+    if cur.rowcount == 0:
+        return jsonify(error="session not found"), 404
+    return jsonify(id=sid)
+
+
 @app.delete("/api/sessions/<int:sid>")
 def delete_session(sid):
     db = get_db()
