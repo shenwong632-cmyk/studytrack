@@ -1,4 +1,6 @@
 let dayChart, subjectChart;
+let sessions = [];
+let editingId = null;
 const $ = (id) => document.getElementById(id);
 
 async function api(path, opts) {
@@ -12,6 +14,7 @@ function esc(s) {
   d.textContent = s;
   return d.innerHTML;
 }
+const escAttr = (s) => esc(s).replace(/"/g, "&quot;");
 
 function draw(chart, canvasId, type, labels, data) {
   if (chart) chart.destroy();
@@ -22,20 +25,42 @@ function draw(chart, canvasId, type, labels, data) {
   });
 }
 
+function viewRow(s) {
+  return `<li><span><b>${esc(s.subject)}</b> · ${s.minutes} min · ${s.day} ${esc(s.note)}</span>
+    <span class="actions">
+      <button class="edit" data-act="edit" data-id="${s.id}">Edit</button>
+      <button data-act="del" data-id="${s.id}">✕</button>
+    </span></li>`;
+}
+
+function editRow(s) {
+  return `<li class="editing">
+    <input id="e-subject" value="${escAttr(s.subject)}">
+    <input id="e-minutes" type="number" min="1" value="${s.minutes}">
+    <input id="e-note" value="${escAttr(s.note)}">
+    <span class="actions">
+      <button class="save" data-act="save" data-id="${s.id}">Save</button>
+      <button class="cancel" data-act="cancel">Cancel</button>
+    </span></li>`;
+}
+
+function renderList() {
+  $("list").innerHTML = sessions.map((s) => (s.id === editingId ? editRow(s) : viewRow(s))).join("");
+}
+
 async function refresh() {
-  const [sessions, stats] = await Promise.all([
+  const [list, stats] = await Promise.all([
     api("/api/sessions").then((r) => r.json()),
     api("/api/stats").then((r) => r.json()),
   ]);
+  sessions = list;
   $("total").textContent = (stats.total_minutes / 60).toFixed(1);
   $("streak").textContent = stats.streak;
   dayChart = draw(dayChart, "dayChart", "bar",
     stats.last_7_days.map((d) => d.day.slice(5)), stats.last_7_days.map((d) => d.minutes));
   subjectChart = draw(subjectChart, "subjectChart", "doughnut",
     stats.by_subject.map((s) => s.subject), stats.by_subject.map((s) => s.minutes));
-  $("list").innerHTML = sessions.map((s) =>
-    `<li><span><b>${esc(s.subject)}</b> · ${s.minutes} min · ${s.day} ${esc(s.note)}</span>
-     <button data-id="${s.id}">✕</button></li>`).join("");
+  renderList();
 }
 
 $("add").addEventListener("click", async () => {
@@ -48,7 +73,19 @@ $("add").addEventListener("click", async () => {
 });
 
 $("list").addEventListener("click", async (e) => {
-  if (e.target.dataset.id) { await api(`/api/sessions/${e.target.dataset.id}`, { method: "DELETE" }); refresh(); }
+  const { act, id } = e.target.dataset;
+  if (!act) return;
+  if (act === "edit") { editingId = Number(id); renderList(); }
+  else if (act === "cancel") { editingId = null; renderList(); }
+  else if (act === "del") { await api(`/api/sessions/${id}`, { method: "DELETE" }); refresh(); }
+  else if (act === "save") {
+    const body = { subject: $("e-subject").value, minutes: $("e-minutes").value, note: $("e-note").value };
+    const res = await api(`/api/sessions/${id}`, {
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    $("error").textContent = res.ok ? "" : (await res.json()).error;
+    if (res.ok) { editingId = null; refresh(); }
+  }
 });
 
 refresh();

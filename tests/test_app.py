@@ -39,3 +39,21 @@ def test_stats_and_streak(client):
         client.post("/api/sessions", json={"subject": "Python", "minutes": 60, "day": d})
     s = client.get("/api/stats").get_json()
     assert s["total_minutes"] == 180 and s["streak"] == 3
+
+
+def test_update(client):
+    sid = client.post("/api/sessions", json={"subject": "Math", "minutes": 10}).get_json()["id"]
+    r = client.put(f"/api/sessions/{sid}", json={"subject": "Physics", "minutes": 45})
+    assert r.status_code == 200
+    s = client.get("/api/sessions").get_json()[0]
+    assert s["subject"] == "Physics" and s["minutes"] == 45
+
+
+def test_update_not_found(client):
+    r = client.put("/api/sessions/999", json={"subject": "X", "minutes": 5})
+    assert r.status_code == 404
+
+
+def test_update_validation(client):
+    sid = client.post("/api/sessions", json={"subject": "Math", "minutes": 10}).get_json()["id"]
+    assert client.put(f"/api/sessions/{sid}", json={"subject": "", "minutes": 5}).status_code == 400
